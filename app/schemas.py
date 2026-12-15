@@ -1,10 +1,9 @@
-from typing import List
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 class User(BaseModel):
     id: int
-    email:str
-    password:str
+    email: str
+    password: str
     model_config = ConfigDict(from_attributes= True)
 
 class Resource(BaseModel):
@@ -38,11 +37,18 @@ class ResourceResponse(Resource):
     model_config= ConfigDict(from_attributes=True)
 
 class UserCreate(BaseModel):
-    email:str
-    password:str
+    email:EmailStr
+    password: str = Field(min_length=8, max_length=64)
+    password_confirm: str = Field(min_length=8, max_length=64)
+
+    @model_validator(mode="after")
+    def passwords_match(self) -> "UserCreate":
+        if self.password != self.password_confirm:
+            raise ValueError("Passwords do not match")
+        return self
     model_config = ConfigDict(from_attributes= True)
 
 class UserLogin(BaseModel):
-    email:str
-    password:str
+    email:EmailStr
+    password: str = Field(min_length=8, max_length=64)
     model_config = ConfigDict(from_attributes= True)
