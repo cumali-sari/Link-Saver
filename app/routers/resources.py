@@ -41,6 +41,8 @@ def bulk_update(
 ):
     for i, t, u, tg, d in zip(id, title, url, tags, description):
         res = db.query(Resource).filter(Resource.id == i, Resource.owner_id == email).first()
+        if res is None:
+            raise HTTPException(status_code=404, detail="Resource not found")
         res.title = t
         res.url = u
         res.tags = tg
@@ -51,10 +53,12 @@ def bulk_update(
     return RedirectResponse(url="/dashboard", status_code=303)
 
 @router.delete("/resources/{id}")
-def resource_delete(id:int, email: str = Depends(get_current_user_email), db= Depends(get_db)):
-    
-    db.query(Resource).filter(Resource.id== id, Resource.owner_id == email).delete()
+def resource_delete(id: int, email: str = Depends(get_current_user_email), db=Depends(get_db)):
+    deleted = db.query(Resource).filter(Resource.id == id, Resource.owner_id == email).delete()
     db.commit()
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Resource not found")
+    return {"message": "deleted"}
 
 @router.get("/dashboard")
 def read_items(request: Request, email: str = Depends(get_current_user_email), db = Depends(get_db)):
