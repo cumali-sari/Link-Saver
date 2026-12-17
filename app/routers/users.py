@@ -48,5 +48,5 @@ def login(user: UserLogin, db= Depends(get_db)):
     
     access_token = create_access_token(data={"sub": found.email})
     response = JSONResponse(content={"message": "success"})
-    response.set_cookie(key="token", value=access_token, httponly=True)
+    response.set_cookie(key="token", value=access_token, httponly=True,samesite="lax",secure=os.getenv("COOKIE_SECURE") == "1", max_age=18000,)
     return response
