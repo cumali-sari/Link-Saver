@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator, field_validator
 
 class User(BaseModel):
     id: int
@@ -15,6 +15,10 @@ class Resource(BaseModel):
     description: str
     model_config= ConfigDict(from_attributes=True)
 
+def validate_http_url(v: str) -> str:
+    if not v.lower().startswith(("http://", "https://")):
+        raise ValueError("URL must start with http:// or https://")
+    return v
 
 class ResourceCreate(BaseModel):
     owner_id: str="system"
@@ -22,6 +26,10 @@ class ResourceCreate(BaseModel):
     url: str
     tags: str
     description: str
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, v: str) -> str:
+        return validate_http_url(v)
     model_config= ConfigDict(from_attributes=True)
 
 class ResourceUpdate(BaseModel):
@@ -29,6 +37,10 @@ class ResourceUpdate(BaseModel):
     url: str
     tags: str
     description: str
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, v: str) -> str:
+        return validate_http_url(v)
     model_config= ConfigDict(from_attributes=True)
 
 class ResourceResponse(Resource):

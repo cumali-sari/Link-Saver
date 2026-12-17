@@ -40,6 +40,10 @@ def bulk_update(
     db= Depends(get_db)
 ):
     for i, t, u, tg, d in zip(id, title, url, tags, description):
+        try:
+            validate_http_url(u)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="URL must start with http:// or https://")
         res = db.query(Resource).filter(Resource.id == i, Resource.owner_id == email).first()
         if res is None:
             raise HTTPException(status_code=404, detail="Resource not found")
