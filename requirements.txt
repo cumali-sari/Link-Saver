@@ -1,10 +1,11 @@
 fastapi==0.135.2
 uvicorn
 sqlalchemy
-pydantic
+pydantic[email]
 jinja2
-python-jose
+PyJWT
 python-dotenv
 bcrypt
 psycopg2-binary
 python-multipart
+slowapi
