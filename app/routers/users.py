@@ -7,6 +7,8 @@ import bcrypt
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
 from fastapi.responses import JSONResponse
+from app.limiter import limiter
+import os
 
 router= APIRouter()
 BASE_DIR= Path(__file__).resolve().parent.parent
@@ -17,7 +19,8 @@ def register_page(request: Request):
     return templates.TemplateResponse(request, "register.html", {"request": request})
 
 @router.post("/register")
-def register(user:UserCreate, db= Depends(get_db)):
+@limiter.limit("10/minute")
+def register(request: Request, user: UserCreate, db=Depends(get_db)):
     print("email")
  
     if (db.query(User).filter(User.email==user.email).first()):
@@ -40,7 +43,8 @@ def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html", {"request": request})
 
 @router.post("/login")
-def login(user: UserLogin, db= Depends(get_db)):
+@limiter.limit("5/minute")
+def login( request: Request, user: UserLogin, db= Depends(get_db)):
     found= db.query(User).filter(User.email==user.email).first()
 
     if not found or not bcrypt.checkpw(user.password.encode(),found.password.encode()):
