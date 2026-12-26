@@ -8,3 +8,4 @@ python-dotenv
 bcrypt
 psycopg2-binary
 python-multipart
+psycopg[binary]
