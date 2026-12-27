@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 from pathlib import Path
 from typing import List
 from fastapi.responses import RedirectResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Form, Body
 
 router= APIRouter()
 
@@ -18,7 +19,7 @@ def resources_page(request: Request):
     return templates.TemplateResponse(request, "add_resource.html")
 
 @router.post("/resources", response_model= List[ResourceResponse])
-def resource_create(resources: List[ResourceCreate], email: str = Depends(get_current_user_email), db= Depends(get_db)):
+def resource_create(resources: List[ResourceCreate] = Body(..., max_length=50), email: str = Depends(get_current_user_email), db=Depends(get_db)):
     try:
         db_resource= [Resource(**resource.model_dump(exclude={"owner_id"}), owner_id=email) for resource in resources]
         db.add_all(db_resource)
@@ -26,7 +27,7 @@ def resource_create(resources: List[ResourceCreate], email: str = Depends(get_cu
         return db_resource
     except Exception as e:
         print(f"{e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail="Could not create resources")
 
 
 @router.post("/dashboard")
@@ -44,6 +45,10 @@ def bulk_update(
             validate_http_url(u)
         except ValueError:
             raise HTTPException(status_code=422, detail="URL must start with http:// or https://")
+        
+        if len(t) > 100 or len(u) > 2048 or len(tg) > 200 or len(d) > 1000:
+            raise HTTPException(status_code=422, detail="Field too long")
+        
         res = db.query(Resource).filter(Resource.id == i, Resource.owner_id == email).first()
         if res is None:
             raise HTTPException(status_code=404, detail="Resource not found")

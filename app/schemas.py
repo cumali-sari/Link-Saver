@@ -21,11 +21,10 @@ def validate_http_url(v: str) -> str:
     return v
 
 class ResourceCreate(BaseModel):
-    owner_id: str="system"
-    title: str
-    url: str
-    tags: str
-    description: str
+    title: str = Field(min_length=1, max_length=100)
+    url: str = Field(max_length=2048)
+    tags: str = Field(max_length=200)
+    description: str = Field(max_length=1000)
     @field_validator("url")
     @classmethod
     def check_url(cls, v: str) -> str:
@@ -33,10 +32,10 @@ class ResourceCreate(BaseModel):
     model_config= ConfigDict(from_attributes=True)
 
 class ResourceUpdate(BaseModel):
-    title: str
-    url: str
-    tags: str
-    description: str
+    title: str = Field(min_length=1, max_length=100)
+    url: str = Field(max_length=2048)
+    tags: str = Field(max_length=200)
+    description: str = Field(max_length=1000)
     @field_validator("url")
     @classmethod
     def check_url(cls, v: str) -> str:
