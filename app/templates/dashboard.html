@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}">
-        <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+        <link rel="stylesheet" href="/static/dashboard.css">
+        <script src="/static/htmx.min.js"></script>
         <script>
             htmx.config.withCredentials = true;
         </script>
@@ -13,7 +13,7 @@
 
     <form method="post" action="/dashboard" onsubmit="return validate()">
 
-        <table >
+        <table>
             <thead>
                 <tr>
                     <th>Title</th>
@@ -26,19 +26,26 @@
 
             <tbody>
                 {% for resource in resources %}
+                {% set resource_url = resource.url or '' %}
                 <tr>
-
-                    <input type="hidden" name="id" value="{{ resource.id }}">
-
-                    <td><input name="title" value="{{ resource.title }}" disabled></td>
-                    <td><input name="url" value="{{ resource.url }}" disabled></td>
-                    <td><input name="tags" value="{{ resource.tags }}" disabled></td>
-                    <td><input name="description" value="{{ resource.description }}" disabled></td>
+                    <td>
+                        <input type="hidden" name="id" value="{{ resource.id }}">
+                        <input name="title" value="{{ resource.title }}" maxlength="100" disabled>
+                    </td>
+                    <td>
+                        {% if resource_url.lower().startswith('http://') or resource_url.lower().startswith('https://') %}
+                        <a class="resource-url-link" href="{{ resource_url }}" target="_blank" rel="noopener noreferrer">{{ resource_url }}</a>
+                        {% else %}
+                        <span class="resource-url-text">{{ resource_url }}</span>
+                        {% endif %}
+                        <input class="resource-url-input" name="url" value="{{ resource_url }}" maxlength="2048" disabled hidden>
+                    </td>
+                    <td><input name="tags" value="{{ resource.tags }}" maxlength="200" disabled></td>
+                    <td><input name="description" value="{{ resource.description }}" maxlength="1000" disabled></td>
 
                     <td>
                         <button type="button"
                                 hx-delete="/resources/{{ resource.id }}"
-                                hx-headers='{"Authorization": "Bearer {{ token }}"}'
                                 hx-target="closest tr"
                                 hx-swap="delete">
                             Delete
@@ -66,19 +73,11 @@
 
                 if (!title && !url && !tags && !description) {
                     alert("Empty row detected. Please fill at least one field or delete the row.");
-                    return false; 
+                    return false;
                 }
             }
             return true;
         }
-
-        htmx.on("htmx:configRequest", (event) => {
-            const tokenCookie = document.cookie.split('; ').find(row => row.startsWith('token='));
-            if (tokenCookie) {
-                const token = tokenCookie.split('=')[1];
-                event.detail.headers["Authorization"] = `Bearer ${token}`;
-            }
-        });
 
         function enableAllRows() {
             const inputs = document.querySelectorAll("table tbody input");
@@ -86,8 +85,14 @@
                 if (input.type != "hidden") input.removeAttribute("disabled");
             });
 
-            const subButton= document.getElementById("save_b");
-            subButton.removeAttribute("disabled");
+            document.querySelectorAll(".resource-url-input").forEach(input => {
+                input.hidden = false;
+            });
+            document.querySelectorAll(".resource-url-link, .resource-url-text").forEach(url => {
+                url.hidden = true;
+            });
+
+            document.getElementById("save_b").removeAttribute("disabled");
         }
     </script>
 

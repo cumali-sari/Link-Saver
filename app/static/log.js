@@ -3,30 +3,19 @@ const login_form = document.getElementById("loginForm");
 login_form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const formData = new FormData(login_form);
-    const form_data = Object.fromEntries(formData.entries());
-
-    
+    const form_data = Object.fromEntries(new FormData(login_form).entries());
 
     const res = await fetch("/login", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-            
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form_data)
     });
 
     if (res.ok) {
-        const data = await res.json(); 
-        console.log("Token received:", data.access_token);
-        localStorage.setItem("token", data.access_token); 
-    
-        alert("Success!");
         window.location.href = "/resources";
+    } else if (res.status === 429) {
+        alert("Too many attempts. Please wait a minute and try again.");
     } else {
-        const errorDetail = await res.json();
-        console.error(errorDetail);
         alert("Wrong credentials");
     }
 });

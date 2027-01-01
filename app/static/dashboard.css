@@ -35,6 +35,10 @@ input:disabled {
     border: 1px solid transparent;
 }
 
+.resource-url-link {
+    overflow-wrap: anywhere;
+}
+
 button {
     padding: 10px 20px;
     border-radius: 8px;

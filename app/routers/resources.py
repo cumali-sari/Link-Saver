@@ -41,11 +41,10 @@ def bulk_update(
     db= Depends(get_db)
 ):
     for i, t, u, tg, d in zip(id, title, url, tags, description):
-        try:
-            validate_http_url(u)
-        except ValueError:
-            raise HTTPException(status_code=422, detail="URL must start with http:// or https://")
-        
+        t = t.strip()
+        if not t:
+            raise HTTPException(status_code=422, detail="Title is required")
+
         if len(t) > 100 or len(u) > 2048 or len(tg) > 200 or len(d) > 1000:
             raise HTTPException(status_code=422, detail="Field too long")
         
